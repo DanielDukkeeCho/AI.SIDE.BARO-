@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import { emptyRequest, formatPhone, MAX_PHOTOS, validateRequest, type Order, type RequestForm } from "../lib/application.ts";
 import { gateway } from "../lib/gateway.ts";
-import { company, LIVE_SITE } from "../lib/site.ts";
+import { LIVE_SITE } from "../lib/site.ts";
 import { Done, Field } from "./apply.tsx";
 import { Photos } from "./photos.tsx";
 
@@ -58,7 +58,6 @@ export function Request({ model }: { model: string }) {
         <div>
           <button className="btn">문의 남기기</button>
           {failed && <p className="err" role="alert" style={{ marginTop: 12 }}>문의를 저장하지 못했습니다. 브라우저의 저장 공간 설정을 확인하고 다시 시도해 주세요.</p>}
-          <p className="note">바로 상담하려면 전화 <a className="link" href={`tel:${company.phone}`}>{company.phone}</a> 또는 카카오톡 ‘{company.kakao}’를 이용해 주세요.</p>
         </div>
       </form>
     </>

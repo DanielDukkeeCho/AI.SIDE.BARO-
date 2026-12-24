@@ -4,7 +4,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { accessoryOptions, deliveryLabel, deliveryOptions, emptyForm, formatPhone, needsSystemPhoto, validate, type ApplicationForm, type FormErrors, type Order } from "../lib/application.ts";
 import { gateway } from "../lib/gateway.ts";
 import { won } from "../lib/quote.ts";
-import { company, LIVE_SITE } from "../lib/site.ts";
+import { LIVE_SITE } from "../lib/site.ts";
 import { bag, useBag } from "./bag-store.ts";
 import { SumTotal } from "./cart.tsx";
 import { Photos } from "./photos.tsx";
@@ -155,9 +155,9 @@ export function Field({ id, label, error, children }: { id: string; label: strin
 export function Done({ order }: { order: Order }) {
   const next: Record<NonNullable<Order["delivery"]>, string> = {
     box: "바로박스를 받으면 기기를 넣어 다시 보내 주세요.",
-    parcel: `기기를 포장해 착불로 보내 주세요. 받는 곳은 ${company.address}입니다.`,
-    quick: `퀵 기사님께 받는 곳을 알려 주세요. 주소는 ${company.address}입니다.`,
-    visit: `평일 11시부터 18시 사이에 들러 주세요. 주소는 ${company.address}입니다.`,
+    parcel: `기기를 포장해 착불로 보내 주세요. 받는 곳 주소는 준비 중입니다.`,
+    quick: `퀵 기사님께 받는 곳을 알려 주세요. 주소는 준비 중입니다.`,
+    visit: `평일 11시부터 18시 사이에 들러 주세요. 주소는 준비 중입니다.`,
   };
   return (
     <div className="narrow" style={{ width: "100%" }}>

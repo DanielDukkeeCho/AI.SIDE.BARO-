@@ -4,7 +4,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BagLink } from "../components/bag-link.tsx";
-import { company, LIVE_SITE } from "../lib/site.ts";
+import { LIVE_SITE } from "../lib/site.ts";
 
 export const metadata: Metadata = {
   title: { default: "바로 | 중고 기기 매입", template: "%s | 바로" },
@@ -36,16 +36,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <main>{children}</main>
         <footer className="foot">
           <div className="wrap">
-            <nav aria-label="약관과 문의">
+            <nav aria-label="약관">
               <a href={`${LIVE_SITE}/terms`}>이용약관</a>
               <a href={`${LIVE_SITE}/policy`}>개인정보처리방침</a>
-              <a href={`tel:${company.phone}`}>{company.phone}</a>
-              <span>카카오톡 {company.kakao}</span>
             </nav>
-            <address>
-              {company.name} · 대표 {company.ceo} · 사업자등록번호 {company.registration} · 통신판매업 {company.mailOrder}<br />
-              {company.address}<br />{company.hours}
-            </address>
+            <p>바로 중고 기기 매입 시험판</p>
           </div>
         </footer>
       </body>

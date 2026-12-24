@@ -4,7 +4,7 @@ import { SearchBox } from "../components/search-box.tsx";
 import { Slip } from "../components/slip.tsx";
 import { getProduct, listFamilies, search } from "../lib/catalog.ts";
 import { calculate, won } from "../lib/quote.ts";
-import { company, faqs } from "../lib/site.ts";
+import { faqs } from "../lib/site.ts";
 
 function example() {
   const found = getProduct(search("MPHH3KH/A")[0]?.product.id ?? -1);
@@ -54,7 +54,7 @@ export default function Home() {
           <h2>신청부터 입금까지</h2>
           <ol className="steps">
             <li><span className="n">1</span><h3>상태를 고르고 신청</h3><p className="muted">기기마다 질문에 답하면 금액이 정해집니다. 파는 기기를 판매함에 모아 함께 신청하세요.</p></li>
-            <li><span className="n">2</span><h3>기기 보내기</h3><p className="muted">맥북은 바로박스, 다른 기기는 착불 택배로 보내 주세요. 서초 사무실에 오셔도 됩니다.</p></li>
+            <li><span className="n">2</span><h3>기기 보내기</h3><p className="muted">맥북은 바로박스, 다른 기기는 착불 택배로 보내 주세요. 사무실에 오셔도 됩니다.</p></li>
             <li><span className="n">3</span><h3>검수하고 입금</h3><p className="muted">도착 후 3시간 안에 금액을 알려 드리고, 동의하시면 다음 영업일 오후 6시까지 입금합니다.</p></li>
           </ol>
         </div>
@@ -89,7 +89,8 @@ export default function Home() {
           </div>
           <div>
             <h2>직접 물어보고 싶다면</h2>
-            <p className="muted" style={{ marginTop: 10 }}>전화 <a className="link" href={`tel:${company.phone}`}>{company.phone}</a><br />카카오톡 {company.kakao}<br />{company.hours}</p>
+            <p className="muted" style={{ margin: "10px 0 20px" }}>모델명과 상태를 남겨 주시면 담당자가 확인하고 연락드립니다.</p>
+            <Link className="btn line" href="/request">문의 남기기</Link>
           </div>
         </div>
       </section>

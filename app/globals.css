@@ -196,7 +196,6 @@ details p { padding-bottom: 20px; color: var(--ink-2); max-width: 44em; }
 .foot { background: var(--white); border-top: 1px solid var(--line); padding-block: 40px 56px; font-size: 14px; color: var(--ink-3); }
 .foot .wrap { display: grid; gap: 14px; }
 .foot nav { display: flex; flex-wrap: wrap; gap: 20px; color: var(--ink); font-weight: 500; }
-.foot address { font-style: normal; }
 
 @media (max-width: 960px) {
   .hero { padding-block: 40px 48px; }

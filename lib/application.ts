@@ -22,7 +22,7 @@ const DELIVERY: Record<DeliveryId, Delivery> = {
   box: { id: "box", label: "바로박스", description: "포장 상자를 보내 드립니다. 맥북을 넣어 다시 보내 주세요." },
   parcel: { id: "parcel", label: "택배 착불", description: "직접 포장해 착불로 보내 주세요. 택배비는 바로가 냅니다." },
   quick: { id: "quick", label: "서울 퀵 착불", description: "서울 안에서 아이맥을 보낼 때 이용할 수 있습니다." },
-  visit: { id: "visit", label: "방문", description: "서초 사무실로 가져오시면 됩니다. 평일 11시부터 18시까지입니다." },
+  visit: { id: "visit", label: "방문", description: "사무실로 가져오시면 됩니다. 평일 11시부터 18시까지입니다." },
 };
 
 /** 함께 보내는 기기 전부가 이용할 수 있는 방법만 보여 준다. */
