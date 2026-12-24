@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import raw from "../data/catalog.json" with { type: "json" };
 import { getProduct, isSellable, listFamilies, listGroups, listProducts, search } from "../lib/catalog.ts";
-import { calculate, NONE, toggle } from "../lib/quote.ts";
+import { calculate, NONE, priceTrend, toggle } from "../lib/quote.ts";
 import type { Answers, Catalog } from "../lib/types.ts";
 
 const catalog = raw as Catalog;
@@ -75,4 +75,11 @@ test("질문 묶음은 선택지와 id가 겹치지 않는다", () => {
     for (const q of set) assert.ok(q.options.length >= 1);
   }
   assert.equal(catalog.products.some((p) => p.halted && isSellable(p)), false);
+});
+
+test("지난달과 달라진 가격만 알려 준다", () => {
+  assert.equal(priceTrend(280000, 300000), "지난달보다 20,000원 내렸습니다");
+  assert.equal(priceTrend(300000, 280000), "지난달보다 20,000원 올랐습니다");
+  assert.equal(priceTrend(300000), null);
+  assert.equal(priceTrend(300000, 300000), null);
 });

@@ -1,4 +1,4 @@
-import { findOrder, orderNumber, type ApplicationForm, type CartItem, type Order } from "./application.ts";
+import { findOrder, orderNumber, type ApplicationForm, type CartItem, type Order, type RequestForm } from "./application.ts";
 
 /**
  * 판매 신청이 나가는 유일한 통로.
@@ -7,6 +7,7 @@ import { findOrder, orderNumber, type ApplicationForm, type CartItem, type Order
  */
 export interface SellGateway {
   submit(form: ApplicationForm, items: CartItem[]): Promise<Order>;
+  request(form: RequestForm): Promise<Order>;
   find(number: string, phone: string): Promise<Order | undefined>;
 }
 
@@ -32,18 +33,29 @@ function read(): Order[] {
   }
 }
 
+function store(draft: Omit<Order, "number" | "createdAt" | "status" | "total" | "consult">): Order {
+  const orders = read();
+  const now = new Date();
+  let number = orderNumber(now, Math.random());
+  while (orders.some((o) => o.number === number)) number = orderNumber(now, Math.random());
+  const order: Order = {
+    ...draft, number, createdAt: now.toISOString(), status: "접수",
+    total: draft.items.reduce((s, i) => s + i.total, 0), consult: draft.items.some((i) => i.consult),
+  };
+  localStorage.setItem(KEY, JSON.stringify([order, ...orders].slice(0, 20)));
+  return order;
+}
+
+// 계좌번호, 주소, 사진은 시험판에서 쓰지 않으므로 저장하지 않는다.
 export const previewGateway: SellGateway = {
   async submit(form, items) {
-    const orders = read();
-    let number = orderNumber(new Date(), Math.random());
-    while (orders.some((o) => o.number === number)) number = orderNumber(new Date(), Math.random());
-    const order: Order = {
-      number, createdAt: new Date().toISOString(), status: "접수", name: form.name.trim(), phone: form.phone,
-      delivery: form.delivery || "parcel", items, total: items.reduce((s, i) => s + i.total, 0), consult: items.some((i) => i.consult),
-    };
-    // 계좌번호와 주소는 시험판에서 쓰지 않으므로 저장하지 않는다.
-    localStorage.setItem(KEY, JSON.stringify([order, ...orders].slice(0, 20)));
-    return order;
+    return store({ name: form.name.trim(), phone: form.phone, delivery: form.delivery || null, accessories: form.accessories, items });
+  },
+  async request(form) {
+    return store({
+      name: form.name.trim(), phone: form.phone, delivery: null,
+      items: [{ key: "request", productId: 0, name: form.model.trim(), detail: form.description.trim(), family: "other", kind: "laptop", base: 0, lines: [], total: 0, consult: true, answers: {} }],
+    });
   },
   async find(number, phone) {
     return findOrder([sampleOrder, ...read()], number, phone);

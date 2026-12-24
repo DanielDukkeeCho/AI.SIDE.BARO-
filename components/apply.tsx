@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
-import { deliveryLabel, deliveryOptions, emptyForm, formatPhone, validate, type ApplicationForm, type FormErrors, type Order } from "../lib/application.ts";
+import { accessoryOptions, deliveryLabel, deliveryOptions, emptyForm, formatPhone, needsSystemPhoto, validate, type ApplicationForm, type FormErrors, type Order } from "../lib/application.ts";
 import { gateway } from "../lib/gateway.ts";
 import { won } from "../lib/quote.ts";
 import { company, LIVE_SITE } from "../lib/site.ts";
 import { bag, useBag } from "./bag-store.ts";
 import { SumTotal } from "./cart.tsx";
+import { Photos } from "./photos.tsx";
 
 const BANKS = ["KB국민", "신한", "우리", "하나", "NH농협", "IBK기업", "카카오뱅크", "토스뱅크", "케이뱅크", "SC제일", "우체국", "새마을금고", "신협", "부산", "iM뱅크", "광주", "전북", "경남", "제주", "수협"];
 const SAMPLE: ApplicationForm = { ...emptyForm, name: "홍길동", phone: "010-0000-0000", delivery: "parcel", owner: true, unlocked: true, privacy: true };
@@ -61,7 +62,7 @@ export function Apply() {
       <div className="page-head"><h1>판매 신청</h1></div>
       <form ref={root} className="quote" onSubmit={submit} noValidate>
         <div className="form">
-          <p className="notice">시험판입니다. 실제 개인정보를 적지 마세요. 입력한 내용은 이 브라우저 밖으로 나가지 않습니다. <button type="button" className="link" onClick={() => { setForm(SAMPLE); setErrors({}); }}>예시 정보로 채우기</button></p>
+          <p className="notice">시험판입니다. 실제 개인정보를 적지 마세요. 입력한 내용은 이 브라우저 밖으로 나가지 않습니다. <button type="button" className="link" onClick={() => { setForm((f) => ({ ...SAMPLE, accessories: f.accessories, memo: f.memo })); setErrors({}); }}>예시 정보로 채우기</button></p>
           <section>
             <h2>신청하는 분</h2>
             <div className="two">
@@ -98,9 +99,31 @@ export function Apply() {
             </div>
             {text("holder", "예금주", { autoComplete: "off", placeholder: "신청자와 같은 이름" })}
           </section>
+          {accessoryOptions(items).length > 0 && (
+            <fieldset>
+              <section>
+                <legend className="sr">함께 팔 액세서리</legend>
+                <div><h2>함께 팔 액세서리</h2><p className="muted small">있는 것을 모두 골라 주세요. 금액은 담당자가 따로 안내합니다.</p></div>
+                <div className="choices" style={{ paddingTop: 0 }}>
+                  {accessoryOptions(items).map((a) => (
+                    <label key={a} className="choice">
+                      <input type="checkbox" checked={form.accessories.includes(a)} onChange={(e) => set("accessories", e.target.checked ? [...form.accessories, a] : form.accessories.filter((x) => x !== a))} />
+                      <span>{a}</span>
+                    </label>
+                  ))}
+                </div>
+              </section>
+            </fieldset>
+          )}
+          {needsSystemPhoto(items) && (
+            <section>
+              <div><h2>‘이 Mac에 관하여’ 사진 (선택)</h2><p className="muted small">화면 왼쪽 위 Apple 메뉴에서 ‘이 Mac에 관하여’를 열고 찍어 주세요. 사양을 바로 확인할 수 있어 검수가 빨라집니다.</p></div>
+              <Photos label="이 Mac에 관하여 사진" max={items.length} />
+            </section>
+          )}
           <section>
             <Field id="memo" label="전할 말 (선택)">
-              <textarea id="memo" name="memo" value={form.memo} maxLength={500} placeholder="함께 파는 액세서리, 수리 이력, 보증 기간이 있으면 적어 주세요." onChange={(e) => set("memo", e.target.value)} />
+              <textarea id="memo" name="memo" value={form.memo} maxLength={500} placeholder="수리 이력이나 남은 보증 기간이 있으면 적어 주세요." onChange={(e) => set("memo", e.target.value)} />
             </Field>
           </section>
           <section>
@@ -125,12 +148,12 @@ export function Apply() {
   );
 }
 
-function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: ReactNode }) {
+export function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: ReactNode }) {
   return <div className="field"><label htmlFor={id}>{label}</label>{children}{error && <p className="err" id={`${id}-err`}>{error}</p>}</div>;
 }
 
-function Done({ order }: { order: Order }) {
-  const next: Record<Order["delivery"], string> = {
+export function Done({ order }: { order: Order }) {
+  const next: Record<NonNullable<Order["delivery"]>, string> = {
     box: "바로박스를 받으면 기기를 넣어 다시 보내 주세요.",
     parcel: `기기를 포장해 착불로 보내 주세요. 받는 곳은 ${company.address}입니다.`,
     quick: `퀵 기사님께 받는 곳을 알려 주세요. 주소는 ${company.address}입니다.`,
@@ -143,11 +166,12 @@ function Done({ order }: { order: Order }) {
         <div className="slip-head"><b>신청번호 <span className="num">{order.number}</span></b><span className="muted">{deliveryLabel(order.delivery)}</span></div>
         <div className="slip-body">
           <dl className="rows" style={{ marginTop: 0 }}>{order.items.map((i) => <div key={i.key}><dt>{i.name}</dt><dd>{i.consult ? "담당자 확인" : won(i.total)}</dd></div>)}</dl>
+          {order.accessories && order.accessories.length > 0 && <p className="note">함께 팔 액세서리: {order.accessories.join(", ")}</p>}
           <SumTotal items={order.items} />
         </div>
       </div>
       <h2 style={{ margin: "36px 0 8px" }}>이제 하실 일</h2>
-      <p>{order.consult ? "담당자가 먼저 연락드려 상태를 확인합니다. 그다음 기기를 보내 주세요." : next[order.delivery]}</p>
+      <p>{order.consult || !order.delivery ? "담당자가 먼저 연락드려 상태를 확인합니다. 그다음 기기를 보내 주세요." : next[order.delivery]}</p>
       <div className="actions" style={{ marginTop: 24 }}><Link className="btn" href={`/track?number=${order.number}`}>진행 조회</Link><Link className="btn line" href="/">첫 화면으로</Link></div>
     </div>
   );

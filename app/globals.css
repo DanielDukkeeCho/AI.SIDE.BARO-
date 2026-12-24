@@ -144,6 +144,8 @@ a.pill:hover { border-color: var(--key); color: var(--key); }
 .choice input:focus-visible + span { outline: 3px solid color-mix(in srgb, var(--key) 45%, transparent); outline-offset: 2px; }
 .dock { display: none; }
 
+.trend { font-weight: 600; font-size: 15px; color: var(--key); }
+
 /* 신청서 */
 .form { display: grid; gap: 40px; }
 .form section { display: grid; gap: 18px; }
@@ -162,6 +164,13 @@ a.pill:hover { border-color: var(--key); color: var(--key); }
 .radio b { font-weight: 600; }
 .check { display: grid; grid-template-columns: 22px 1fr; gap: 12px; cursor: pointer; }
 .stack { display: grid; gap: 12px; }
+
+.photos { display: flex; flex-wrap: wrap; gap: 10px; }
+.photo { position: relative; width: 88px; height: 88px; border-radius: var(--r-in); overflow: hidden; border: 1px solid var(--line); background: var(--white); }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo button { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: rgb(27 28 30 / 78%); color: #fff; line-height: 1; }
+.photo.add { display: grid; place-items: center; border: 1px dashed #a4a4a4; color: var(--ink-2); font-size: 14px; font-weight: 500; cursor: pointer; }
+.photo.add:hover, .photo.add:focus-within { border-color: var(--key); color: var(--key); }
 
 /* 진행 단계 */
 .progress { display: grid; grid-template-columns: repeat(5, 1fr); margin-block: 24px; }

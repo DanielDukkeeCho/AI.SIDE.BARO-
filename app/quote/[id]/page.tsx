@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { QuoteBuilder } from "../../../components/quote-builder.tsx";
+import { priceTrend } from "../../../lib/quote.ts";
 import { capturedAt, getProduct, isSellable } from "../../../lib/catalog.ts";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ edit?: string | string[] }> };
@@ -15,6 +16,7 @@ export default async function QuotePage({ params, searchParams }: Props) {
   if (!found) notFound();
   const { product, family, questions } = found;
   const { edit } = await searchParams;
+  const trend = isSellable(product) ? priceTrend(product.price, product.lastPrice) : null;
   const detail = [product.spec, product.code, `${product.year}년`].filter(Boolean).join(" · ");
 
   return (
@@ -26,6 +28,7 @@ export default async function QuotePage({ params, searchParams }: Props) {
         </nav>
         <h1>{product.name}</h1>
         <p className="muted">{detail}</p>
+        {trend && <p className="trend">{trend}</p>}
       </div>
       {isSellable(product) ? (
         <QuoteBuilder

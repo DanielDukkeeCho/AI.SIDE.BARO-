@@ -16,6 +16,8 @@ export type Product = {
   year: number;
   /** 원 단위 최고 매입가. 0이면 가격이 정해지지 않은 제품이다. */
   price: number;
+  /** 지난달 매입가. 이번 달과 다를 때만 있다. */
+  lastPrice?: number;
   /** 기존 서비스에서 '매입중지'로 표시된 제품 */
   halted: boolean;
   questions: string;

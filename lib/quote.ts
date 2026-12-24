@@ -50,5 +50,11 @@ export function toggle(question: Question, current: string[] | undefined, option
   return rest.includes(optionId) ? rest.filter((id) => id !== optionId) : [...rest, optionId];
 }
 
+/** '지난달보다 20,000원 내렸습니다' 같은 시세 변화 문구. 바뀌지 않았으면 null */
+export function priceTrend(price: number, lastPrice?: number): string | null {
+  if (!lastPrice || lastPrice === price) return null;
+  return `지난달보다 ${won(Math.abs(price - lastPrice))} ${price > lastPrice ? "올랐습니다" : "내렸습니다"}`;
+}
+
 export const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
 export const signedWon = (n: number) => `${n > 0 ? "+" : "−"}${Math.abs(n).toLocaleString("ko-KR")}원`;

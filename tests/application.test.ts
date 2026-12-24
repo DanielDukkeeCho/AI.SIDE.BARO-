@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { deliveryOptions, emptyForm, findOrder, formatPhone, orderNumber, validate, type Order } from "../lib/application.ts";
+import { accessoryOptions, deliveryOptions, emptyForm, emptyRequest, findOrder, formatPhone, needsSystemPhoto, orderNumber, validate, validateRequest, type Order } from "../lib/application.ts";
 
 const ok = { ...emptyForm, name: "홍길동", phone: "010-0000-0000", delivery: "parcel" as const, owner: true, unlocked: true, privacy: true };
 const mac = [{ family: "macbook-pro" }];
@@ -34,4 +34,17 @@ test("신청번호는 한국 날짜를 쓰고, 조회는 번호와 전화번호�
   const order = { number: "B261224-0042", phone: "010-0000-0000" } as Order;
   assert.equal(findOrder([order], " b261224-0042", "01000000000"), order);
   assert.equal(findOrder([order], "B261224-0042", "01000000001"), undefined);
+});
+
+test("액세서리와 시스템 사진은 해당 기기가 있을 때만 묻는다", () => {
+  assert.equal(accessoryOptions([{ family: "iphone" }]).length, 0);
+  assert.ok(accessoryOptions([{ family: "ipad-pro" }]).includes("애플 펜슬 2세대"));
+  assert.equal(accessoryOptions([{ family: "ipad-air" }, ...mac]).length, 6);
+  assert.equal(needsSystemPhoto([{ family: "gram" }]), false);
+  assert.equal(needsSystemPhoto([{ family: "mac-mini" }]), true);
+});
+
+test("간편 신청은 모델, 상태, 연락처, 동의가 필요하다", () => {
+  assert.deepEqual(Object.keys(validateRequest(emptyRequest)).sort(), ["description", "model", "name", "phone", "privacy"]);
+  assert.deepEqual(validateRequest({ ...emptyRequest, model: "갤럭시 Z 플립", description: "256GB 정상", name: "홍길동", phone: "010-0000-0000", privacy: true }), {});
 });
